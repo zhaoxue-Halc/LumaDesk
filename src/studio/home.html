@@ -1,0 +1,37 @@
+<main id="home">
+<aside id="browser">
+ <div class="row"><h2>场景库</h2><span class="spacer"></span><button id="store" title="将当前工作台的两屏与灯光存为场景">＋ 收藏</button></div>
+ <div id="shelf"></div>
+</aside>
+<section id="gallery">
+ <div class="row"><div><small id="eyebrow"></small><h1 id="sceneTitle"></h1></div><span class="spacer"></span><button id="restore">恢复上次</button><button id="schedule">定时切换</button></div>
+ <div id="showcase">
+ <div id="rig">
+ <button class="device" id="dev0"><canvas id="screen0"></canvas><span>水冷屏 <i>960 × 480</i></span></button>
+ <button class="device" id="dev2"><canvas id="fans" width="900" height="275"></canvas><span>整机灯效 <i id="effectName">Aura Sync</i></span></button>
+ <button class="device" id="dev1"><canvas id="screen1"></canvas><span>机箱屏 <i>462 × 1920</i></span></button>
+ </div>
+ </div>
+ <div class="row" id="caption"><small id="summary"></small><span class="spacer"></span><button id="pin">另存为场景</button></div>
+</section>
+<aside id="mixer">
+ <h2>场景调色</h2>
+ <div id="palette"></div>
+ <div class="row"><input id="tint" type="color" aria-label="场景主色"><input id="hex" aria-label="主色十六进制" maxlength="7"><button id="extract" title="从本地图片提取主色">取色</button></div>
+ <div id="colors"></div>
+ <hr><h3>灯光表现</h3>
+ <select id="pattern" aria-label="场景灯效"><option value="0">静态常亮</option><option value="1">呼吸</option><option value="3">彩虹波</option><option value="6">色彩循环</option><option value="5">熄灯</option><option value="keep">沿用原灯效</option></select>
+ <div id="levels"></div>
+ <hr><h3>应用范围</h3>
+ <div id="targets"></div>
+ <div class="commit"><small id="draftNote"></small><button class="main" id="commit">应用场景</button></div>
+</aside>
+</main>
+<dialog id="timerBox"><h2>每日定时切换</h2>
+<p class="muted">按照本机时间循环，午夜后延续前一天最后一项。只影响已经启动的输出。编辑器保留手动方案，停用定时后恢复。</p>
+<label class="toggle"><span>启用定时</span><input type="checkbox" id="timed"></label>
+<div id="entries"></div>
+<button id="plusTime">＋ 添加时段</button>
+<p class="bad" id="timeError"></p>
+<div class="row"><button id="discardTimes">取消</button><span class="spacer"></span><button class="main" id="applyTimes">保存定时</button></div>
+</dialog>

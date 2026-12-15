@@ -1,0 +1,627 @@
+
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>光栈 · Luma Desk</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--hot:#69eed2;--bg:#10141a;--card:#191e26;--line:#2c333d;--muted:#98a5b6}
+body{margin:0;background:var(--bg);color:#ebf1f7;font:14px/1.5 "Segoe UI","Microsoft YaHei UI",sans-serif}
+button,input,select{font:inherit;color:inherit;background:#222a34;border:1px solid #323b48;border-radius:8px;padding:8px 11px;min-width:0}
+button,select,input[type=color],input[type=range]{cursor:pointer}button:hover,button.on{border-color:var(--hot);color:var(--hot)}
+button.main{background:var(--hot);color:#081b1a;font-weight:650;border-color:transparent}button:disabled{opacity:.45;cursor:default}
+header,.row,footer,.tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header{padding:17px 24px;background:#151a21;border-bottom:1px solid var(--line);gap:18px}
+.logo{display:flex;align-items:center;font-size:18px;font-weight:bold;gap:10px;margin-right:18px}
+.logo i{display:block;width:29px;height:29px;border:6px solid var(--hot);border-top-color:#8d94ff;border-radius:10px;transform:rotate(25deg)}
+.spacer{flex:1}small,.muted,footer{color:var(--muted);font-size:12px}
+#stage{display:grid;grid-template-columns:238px minmax(300px,1fr) 292px;min-height:590px;height:calc(100vh - 142px)}
+aside{overflow:auto;padding:19px;background:#151a21;scrollbar-width:thin}
+aside:first-child{border-right:1px solid var(--line)}aside:last-child{border-left:1px solid var(--line)}
+h3{font-size:13px;letter-spacing:1px;margin:0 0 13px;color:#c3cedb}h2{font-size:18px;font-weight:600;margin:0}
+hr{border:none;border-top:1px solid var(--line);margin:19px 0}
+section{min-width:0;display:flex;flex-direction:column;gap:15px;padding:20px}
+#desk{background:radial-gradient(#343b46 1px,transparent 1px) center / 19px 19px,#0d1016;position:relative;flex:1;min-height:270px;overflow:hidden;border-radius:14px;border:1px solid var(--line)}
+#view{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);touch-action:none;box-shadow:0 0 0 6px #242933,0 14px 38px #000b;border-radius:6px;cursor:crosshair}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid button{padding:9px 3px;font-size:13px}.wide{display:block;width:100%;margin-bottom:8px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wide small{display:block;margin-top:3px}.tools button{font-size:13px;padding:6px 10px}
+label{display:grid;grid-template-columns:80px minmax(0,1fr);gap:7px;align-items:center;margin:10px 0;font-size:13px;color:#b9c4d0}input,select{width:100%;color:#ecf1f5}input[type=color]{height:33px;padding:2px}input[type=range]{accent-color:var(--hot)}
+#notice{position:fixed;bottom:56px;left:50%;max-width:85vw;transform:translateX(-50%);padding:12px 19px;border:1px solid var(--hot);border-radius:10px;background:#19262d;z-index:5}
+footer{padding:11px 20px;border-top:1px solid var(--line);gap:18px}.good{color:var(--hot)}.bad{color:#ffa988}
+.preview{height:62px;display:flex;align-items:center;justify-content:center;gap:4px;border:1px solid var(--line);border-radius:10px;background:#090e13}
+.preview i{width:3.3%;height:23px;border-radius:3px}
+.sw{width:27px;height:27px;border-radius:50%;padding:0}.tile{height:52px;text-shadow:0 1px 5px #000;color:white;background-size:cover;background-position:center}
+#layers{max-height:215px;overflow:auto}#layers button{font-size:12px;margin-bottom:5px;padding:6px 9px}
+dialog{max-width:540px;color:inherit;background:#171d24;padding:26px;border:1px solid #37424f;border-radius:14px}dialog::backdrop{background:#000a}
+@media(max-width:1100px){#stage{grid-template-columns:198px minmax(270px,1fr) 245px}aside,section{padding:12px}header{padding:12px;gap:7px}.logo{margin-right:5px}}
+@media(max-width:800px){#stage{display:flex;flex-direction:column;height:auto}section{order:-1}#desk{min-height:450px}header .spacer{display:none}}
+header{padding:13px 18px;gap:9px}.logo{margin-right:4px}footer{gap:12px;padding:10px 16px}
+#stage{height:calc(100vh - 130px)}.adjust{display:grid;grid-template-columns:minmax(0,1fr) 68px;align-items:center;gap:4px 10px;margin:12px 0 16px}.adjust span{font-size:13px;color:#b9c4d0}.adjust input[type=range]{grid-row:2;grid-column:1/-1;margin:0;padding:0;height:16px}.adjust input[type=number]{padding:4px 6px;text-align:right;font-variant-numeric:tabular-nums;border-radius:6px;font-size:13px}.adjust input:focus{outline:1px solid var(--hot)}
+#launch{width:min(480px,92vw);padding:24px}#launch h2{margin-top:0}.toggle{display:flex;justify-content:space-between;gap:14px;padding:8px 0;font-size:14px;color:#eef2f5;cursor:pointer}.toggle small{display:block;margin-top:3px}.toggle input{appearance:none;margin:0;flex:0 0 38px;width:38px;height:22px;background:#354251;border-radius:15px;padding:2px;border:0;cursor:pointer}.toggle input:checked{background:var(--hot)}.toggle input:before{content:"";display:block;background:#fff;width:18px;height:18px;border-radius:50%;transition:transform .16s}.toggle input:checked:before{transform:translateX(16px);background:#123435}
+#limits,#deviceNotes,#auraReadout,#hint{overflow-wrap:anywhere;white-space:pre-line}#hint{flex:1;min-width:100px}#deviceNotes{display:block;line-height:1.8}#auraReadout{font-size:12px;line-height:1.8;margin:9px 0 13px;color:#b7c5d3}.warm{color:#f7c07e}#prefs.on:before{content:"● ";font-size:11px}#launch button{padding:8px 18px}
+@media(max-width:1180px){header button,footer button{padding:6px;font-size:12px}#stats{display:none}}
+</style>
+<header><div class="logo"><i></i>光栈 <small>LUMA DESK · 0.5</small></div>
+<div class="row"><button id="tab0">水冷屏</button><button id="tab1">机箱屏</button><button id="tab2">统一灯效</button></div>
+<span class="spacer"></span><small id="saved">准备中</small><button id="load">导入方案</button><button id="save">备份方案</button><button id="prefs">后台与启动</button><button id="help">连接说明</button></header>
+<div id="stage">
+<aside id="left"></aside>
+<section>
+<div class="row"><div><h2 id="title"></h2><small id="sub"></small></div><span class="spacer"></span><div class="tools"><button id="undo">撤销</button><button id="redo">重做</button><button id="export">导出 PNG</button></div></div>
+<div id="desk"><canvas id="view"></canvas></div>
+<div id="tools" class="tools"></div>
+<div class="row"><small id="hint"></small><span class="spacer"></span><button class="main" id="go"></button></div>
+</section>
+<aside id="right"></aside></div>
+<footer><span id="host"></span><span id="stats"></span><span class="spacer"></span><span id="cmState"></span><span id="jsState"></span><span id="rgbState"></span><button id="stop">停止全部输出</button><button id="quit">退出工作台</button></footer>
+<div id="notice" hidden></div>
+<dialog id="launch">
+<h2>后台与启动</h2>
+<label class="toggle"><span>关闭窗口后在托盘运行<small>双击托盘图标或再次运行光栈即可打开编辑器</small></span><input id="keep" type="checkbox"></label>
+<label class="toggle"><span>登录 Windows 后静默启动<small>同时开启后台运行，自动恢复下方勾选的设备</small></span><input id="autostart" type="checkbox"></label>
+<hr><h3>持续输出与恢复</h3>
+<small>保存后立即应用。主界面启动或停止输出时也会更新这份选择。</small>
+<label class="toggle"><span>酷冷水冷屏</span><input type="checkbox" id="pick0"></label>
+<label class="toggle"><span>乔思伯机箱屏</span><input type="checkbox" id="pick1"></label>
+<label class="toggle"><span>Aura 统一灯效 · 使用当前控制方式</span><input type="checkbox" id="pick2"></label>
+<small id="deviceNotes"></small>
+<p class="muted">请关闭 MasterCTRL 和 JONSBO-AIO 的自启动，避免重复占用屏幕。无需关闭华硕 LightingService。若设备未就绪，光栈会自动重试。</p>
+<p id="limits" class="bad"></p>
+<div class="row"><span class="spacer"></span><button id="cancelPrefs">取消</button><button class="main" id="applyPrefs">保存并应用</button></div>
+</dialog>
+<dialog id="info"><h2>连接与交接</h2>
+<p>编辑时仅本地预览。开启某项输出后，相应修改会实时发送。关闭工作台前可先停止全部输出。</p>
+<p><b>机箱屏</b>　先从托盘退出 JONSBO-AIO。仅连接 33C3:F101 且回应 VMAXB16、462 × 1920 的串口屏。若方向有误，选择旋转后再选横版或竖版排版。停止后可重开原程序。</p>
+<p><b>水冷屏</b>　USB 直连会查询冷头状态，必要时开启实时显示，回读确认后发送 960 × 480 画面。先退出 MasterCTRL 再试发一帧，确认屏幕变化后开启实时输出。原厂服务占用时不会抢写。单帧可能在数秒后恢复 Logo，需要持续显示请开启实时输出。原厂桥接可单独使用。</p>
+<p><b>灯效</b>　仅控制 Aura SDK 枚举的同步设备。请保持 ASUS LightingService 可用。接管可能影响所有已同步设备，释放后可能恢复默认效果。共用分线器的灯珠可能镜像显示。</p>
+<p><b>数据</b>　CPU 占用和内存来自 Windows，显卡来自 NVIDIA，CPU 温度可选用已开启 WMI 的 LibreHardwareMonitor。缺少数据时显示横线。备份包含图片和两套布局。程序不会更改风扇或水泵。</p>
+<button class="main" onclick="this.parentNode.close()">知道了</button></dialog>
+<dialog id="cm"><h2>MasterCTRL 桥接</h2><p>先打开 MasterCTRL，等待冷头正常显示后检测。首次应用会保存原布局。桥接仅发送布局变更，保留厂商的安装方向。</p>
+<div class="row"><button id="cmprobe">检测连接</button><button id="cmrestore">恢复原布局</button></div><hr>
+<p><b>画布快照</b>　保留自定义控件的位置和图片，时间和读数停留在当前值。</p>
+<button id="cmphoto">应用静态画布</button>
+<p><b>原厂实时模板</b>　使用当前底图和强调色，叠加原厂固定的横版时钟、CPU 与 GPU 占用和温度、网络和存储控件。自定义图层不会发送。</p>
+<button id="cmlive">应用实时模板</button>
+<p id="cmresult" class="muted">未检测 · 暂无写入</p>
+<button class="main" onclick="this.parentNode.close()">返回画布</button></dialog>
+<input hidden type="file" id="pick"><script>
+'use strict';
+const dims=[[960,480],[462,1920]],names=['MasterLiquid Core LCD 6″','JONSBO · DS916','Aura Sync'], bgNames=['深海','暮紫','日落','苔原','墨黑','自选图片'],
+pal=[['#162d40','#07121e','#26bfc3'],['#362657','#100d23','#bd7cf8'],['#562d31','#170f1a','#ff9252'],['#253e3d','#071711','#9bed78'],['#030609','#030609','#030609']],
+metrics={cpu:'CPU 占用',gpu:'GPU 占用',ct:'CPU 温度',gt:'GPU 温度',ram:'内存占用',vram:'显存占用',power:'GPU 功耗'},
+types={time:'时钟',date:'日期',value:'数据',ring:'圆环',bar:'进度条',text:'文本',image:'图片',box:'色块'},
+fonts=['Segoe UI','Consolas','Arial','Microsoft YaHei UI'],effects=['静态','呼吸','双色渐变','彩虹波','GPU 温感','熄灯'];
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n)), copy=o=>JSON.parse(JSON.stringify(o)),
+unit=k=>k==='power'?' W':k==='ct'||k==='gt'?'°C':'%',size=(i,p)=>p.rot%180?[...dims[i]].reverse():dims[i],
+hex=s=>typeof s==='string'&&/^#[a-f0-9]{6}$/i.test(s||''),real=(v,a,b)=>Number.isFinite(v)&&v>=a&&v<=b;
+function item(type,x,y,w,h,key='gpu',label='',tone='auto'){return {type,x,y,w,h,key,label,tone,alpha:100,font:0,hidden:false,img:'',scale:100}}
+function preset(tall,mode=0){
+ if(mode===2)return [];
+ let v=(kind,x,y,w,h,key,lab)=>item(kind,x,y,w,h,key,lab);
+ if(mode===1)return tall?[v('text',6,6,88,4,'cpu','LOCAL  /  01'),v('time',3,12,94,10),v('date',5,22,90,4),v('ring',8,36,84,25,'gt'),v('bar',7,72,86,8,'cpu'),v('bar',7,83,86,8,'gpu')]:
+ [v('text',6,12,45,7,'cpu','LOCAL   /   WORKSTATION'),v('time',4,27,49,35),v('date',6,67,45,10),v('ring',57,12,37,76,'gt')];
+ let a=tall?[v('text',7,4,86,3,'cpu','S Y S T E M   /   0 1'),v('time',5,9,90,8),v('date',4,18,92,3.5)]:
+ [v('time',4,7,43,25),v('date',4,33,43,7)];
+ let keys=['cpu','gpu','gt','ram','vram'];
+ keys.forEach((key,n)=>{
+ let r=tall?[[7,25,86,20],[7,47,86,20],[6,70,42,10],[52,70,42,10],[7,84,86,9]][n]:
+ [[51,6,21,40],[75,6,21,40],[4,53,30,40],[37,53,28,40],[68,53,28,40]][n];
+ a.push(v(n<2?'ring':n===4?'bar':'value',...r,key))
+ });return a
+}
+function panel(tall){return {rot:0,bg:0,img:'',dim:20,zoom:100,fill:"#050609",master:100,panX:50,panY:50,accent:'#69eed2',layers:preset(tall)}}
+function defaults(){return {version:1,panels:[panel(false),panel(true)],rgb:{fx:0,sync:true,a:'#69eed2',b:'#897aff',level:55,speed:30},assets:{}}}
+function valid(s){
+ if(s.version!==1||!Array.isArray(s.panels)||s.panels.length!==2||!s.assets||typeof s.assets!=='object'||Array.isArray(s.assets))return false;
+ const idx=(n,m)=>Number.isInteger(n)&&n>=0&&n<m,okImg=k=>k===''||Object.hasOwn(s.assets,k);
+ if(Object.keys(s.assets).length>30||!Object.entries(s.assets).every(([k,v])=>/^p[a-z0-9]+$/.test(k)&&typeof v==='string'&&/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/]+=*$/.test(v)))return false;
+ const r=s.rgb;if(!r||(r.sync!==undefined&&typeof r.sync!=='boolean')||!idx(r.fx,6)||!hex(r.a)||!hex(r.b)||!real(r.level,0,100)||!real(r.speed,1,100))return false;
+ return s.panels.every(p=>[0,90,180,270].includes(p.rot)&&idx(p.bg,6)&&hex(p.accent)&&okImg(p.img)&&real(p.dim,0,100)&&real(p.zoom,10,300)&&(p.fill===undefined||hex(p.fill))&&(p.master===undefined||real(p.master,0,100))&&real(p.panX,0,100)&&real(p.panY,0,100)&&Array.isArray(p.layers)&&p.layers.length<=40&&p.layers.every(l=>typeof l.type==='string'&&typeof l.key==='string'&&Object.hasOwn(types,l.type)&&Object.hasOwn(metrics,l.key)&&typeof l.label==='string'&&l.label.length<=60&&idx(l.font,4)&&okImg(l.img)&&real(l.x,0,100)&&real(l.y,0,100)&&real(l.w,2,100)&&real(l.h,2,100)&&l.x+l.w<=100.01&&l.y+l.h<=100.01&&real(l.alpha,0,100)&&real(l.scale,30,140)&&(l.tone==='auto'||hex(l.tone))&&typeof l.hidden==='boolean'))
+}
+function color(r,t,z,temp){
+ let k=t*r.speed/320,ratio=0,light=r.level/100,A=r.a,B=r.b;
+ if(r.fx===1)light*=.56+.44*Math.sin(k*6.283);
+ if(r.fx===2)ratio=.5+.5*Math.sin((z-k)*6.283);
+ if(r.fx===3&&r.sync&&r.cycle)z=0;
+ if(r.fx===3)return [0,1,2].map(i=>Math.round(255*light*(.5+.5*Math.cos((z-k-i/3)*6.283))));
+ if(r.fx===4){ratio=temp==null?0:clamp((temp-38)/44,0,1)}
+ if(r.fx===5)light=0;
+ return [1,3,5].map(i=>Math.round(light*((1-ratio)*parseInt(A.slice(i,i+2),16)+ratio*parseInt(B.slice(i,i+2),16))))
+}
+function bounds(l){l.w=clamp(l.w,2,100);l.h=clamp(l.h,2,100);l.x=clamp(l.x,0,100-l.w);l.y=clamp(l.y,0,100-l.h)}
+
+const $=id=>document.getElementById(id),view=$('view'),cache=new Map(),canvas=()=>document.createElement('canvas');
+let S=defaults(),tab=0,sel=-1,data={},cmOn=false,cmLast='',cmBusy=false,cmCount=0,jsOn=false,rgbOn=false,drag=null,last=[],future=[],timer,saveTime,stamp=0,pending=Promise.resolve();
+const P=()=>S.panels[tab],L=()=>P()?.layers[sel],now=()=>Date.now()/1000;
+function notice(s){$('notice').hidden=false;$('notice').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('notice').hidden=true,4600)}
+function imageAt(k){let src=S.assets[k];if(!src)return null;if(!cache.has(src)){let im=new Image();im.onload=()=>draw();im.src=src;cache.set(src,im)}let im=cache.get(src);return im.naturalWidth?im:null}
+function rect(c,x,y,w,h,r,col){c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+function label(c,s,x,y,w,h,color,font=0,weight=600){
+ c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';
+ const set=n=>c.font=weight+' '+n+'px "'+fonts[font]+'",sans-serif';set(h);
+ let a=c.measureText(s).width;if(a>w)set(h*w/a);c.fillText(s,x,y)
+}
+function artwork(c,w,h,p){
+ let im=p.bg===5&&imageAt(p.img);
+ if(im){let f=Math.max(w/im.width,h/im.height)*p.zoom/100,W=f*im.width,H=f*im.height;let X=(w-W)*p.panX/100,Y=(h-H)*p.panY/100;c.fillStyle=p.fill||'#050609';c.fillRect(0,0,w,h);c.drawImage(im,X,Y,W,H);rect(c,X,Y,W,H,0,'rgba(0,0,0,'+p.dim/100+')');return}
+ let [a,b,d]=pal[p.bg]||pal[4],g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,a);g.addColorStop(.76,b);g.addColorStop(1,a);rect(c,0,0,w,h,0,g);
+ if(p.bg>=4)return;
+ c.save();c.strokeStyle=d;c.globalAlpha=.17;c.lineWidth=Math.min(w,h)*.002;
+ for(let i=0;i<36;i++){c.beginPath();c.moveTo(-.2*w,h*(.45+i*.023));c.bezierCurveTo(.32*w,h*(.95+i*.017),.66*w,h*(-.43+i*.031),w*1.2,h*(.18+i*.016));c.stroke()}c.restore()
+}
+function widget(c,l,p,w,h){
+ let X=l.x*w/100,Y=l.y*h/100,W=l.w*w/100,H=l.h*h/100,D=Math.min(W,H),a=l.tone==='auto'?p.accent:l.tone,fg=l.tone==='auto'?'#f4f8ff':a,t=l.type;
+ c.save();c.translate(X,Y);c.globalAlpha=l.alpha*(p.master??100)/10000;c.beginPath();c.rect(0,0,W,H);c.clip();
+ let text=(s,y,hue,sz,weight=600)=>label(c,s,W/2,H*y,W*.92,sz*l.scale/100,hue,l.font,weight);
+ let v=data[l.key],val=v==null?'—':Math.round(v)+unit(l.key),desc=l.label||metrics[l.key],q=clamp((v||0)/(l.key==='power'?600:100),0,1),date=new Date();
+ if(t==='image'){let im=imageAt(l.img);if(im){let f=Math.min(W/im.width,H/im.height);c.drawImage(im,(W-im.width*f)/2,(H-im.height*f)/2,im.width*f,im.height*f)}}
+ else if(t==='box')rect(c,0,0,W,H,D*.08,a);
+ else if(t==='text')text(l.label,.5,a,H*.72);
+ else if(t==='time')text(date.toTimeString().slice(0,5),.49,fg,H*.92,650);
+ else if(t==='date')text(date.toLocaleDateString('zh-CN',{month:'2-digit',day:'2-digit',weekday:'short',year:'numeric'}),.5,a,H*.7,500);
+ else if(t==='ring'){
+ c.lineWidth=D*.048;c.lineCap='round';
+ for(let j of [0,1]){if(j&&!q)break;c.beginPath();c.strokeStyle=j?a:'#ffffff28';c.arc(W/2,H/2,D*.43,.73*Math.PI,(.73+1.54*(j?q:1))*Math.PI);c.stroke()}
+ label(c,val,W/2,H*.5,D*.73,D*.224*l.scale/100,fg,l.font);label(c,desc,W/2,H*.5+D*.29,D*.65,D*.101*l.scale/100,a,l.font)
+ }else{
+ rect(c,0,0,W,H,D*.095,'#09101bb5');text(desc,.223,a,Math.min(H*.152,W*.1),500);
+ text(val,t==='bar'?.53:.62,fg,H*(t==='bar'?.28:.374));
+ if(t==='bar'){rect(c,W*.1,H*.8,W*.8,H*.055,H*.03,'#ffffff26');if(q)rect(c,W*.1,H*.8,W*.8*q,H*.055,H*.03,a)}
+ }c.restore()
+}
+function render(i,cn,bgOnly=false,edit=false){
+ let p=S.panels[i],[w,h]=size(i,p);if(cn.width!==w||cn.height!==h){cn.width=w;cn.height=h}
+ let c=cn.getContext('2d');c.fillStyle='#050609';c.fillRect(0,0,w,h);artwork(c,w,h,p);
+ if(!bgOnly)p.layers.forEach(l=>{if(!l.hidden)widget(c,l,p,w,h)});
+ if(edit&&L()&&!L().hidden){
+ let l=L(),x=l.x*w/100,y=l.y*h/100,W=l.w*w/100,H=l.h*h/100,d=Math.max(w,h)/100;
+ c.strokeStyle='#fafcff';c.lineWidth=d*.21;c.setLineDash([d*.65,d*.4]);c.strokeRect(x,y,W,H);c.setLineDash([]);rect(c,x+W-d,y+H-d,d,d,1,'#fff')
+ }return cn
+}
+const temp=canvas();
+function output(i,bgOnly=false){
+ let cn=canvas(),p=S.panels[i];[cn.width,cn.height]=dims[i];let c=cn.getContext('2d');
+ c.translate(cn.width/2,cn.height/2);c.rotate(p.rot*Math.PI/180);render(i,temp,bgOnly);c.drawImage(temp,-temp.width/2,-temp.height/2);return cn
+}
+function lightPreview(){
+ let c=view.getContext('2d');view.width=1000;view.height=510;
+ rect(c,0,0,1000,510,0,'#0b1017');let t=now(),light=z=>'rgb('+color(S.rgb,t,z,data.gt)+')';
+ label(c,'A U R A     /     S Y N C',500,74,620,21,'#a9b7c5');
+ for(let n=0;n<3;n++){
+ let x=218+282*n,y=247;
+ rect(c,x-128,y-128,256,256,30,'#141b25');
+ for(let j=0;j<48;j++){
+ let a=j/24*Math.PI;c.strokeStyle=light((n+j/48)/3);c.lineWidth=10;c.beginPath();c.arc(x,y,106,a,a+.116);c.stroke()}
+ for(let j=0;j<9;j++){c.save();c.translate(x,y);c.rotate(j*Math.PI*2/9);c.fillStyle='#26303b';c.beginPath();c.ellipse(13,55,21,43,-.39,0,Math.PI*2);c.fill();c.restore()}
+ rect(c,x-32,y-32,64,64,32,'#10151e');rect(c,x-12,y-12,24,24,12,light(n/3))
+ }
+ for(let j=0;j<64;j++)rect(c,90+j*12.85,420,10,16,3,light(j/64))
+}
+function draw(){
+ if(tab===2)lightPreview();else render(tab,view,false,true);
+ let area=$('desk'),f=Math.min((area.clientWidth-46)/view.width,(area.clientHeight-46)/view.height);
+ view.style.width=view.width*f+'px';view.style.height=view.height*f+'px'
+}
+
+function snapshot(){return {...copy({...S,assets:null}),assets:{...S.assets}}}
+function mark(){last.push(snapshot());if(last.length>24)last.shift();future=[];if(cache.size>36)cache.clear()}
+function change(fn){mark();fn();refresh();saveSoon()}
+function step(a,b){if(!a.length)return;b.push(snapshot());S=a.pop();sel=-1;refresh();saveSoon()}
+function add(parent,tag,s='',cls=''){let e=document.createElement(tag);e.textContent=s;e.className=cls;parent.append(e);return e}
+function btn(parent,s,fn,cls=''){let b=add(parent,'button',s,cls);b.onclick=fn;return b}
+const grid=e=>add(e,'div','','grid'),hr=e=>add(e,'hr'),h=(e,s)=>add(e,'h3',s),note=(e,s)=>add(e,'small',s);
+function field(root,desc,obj,key,kind='range',min=0,max=100){
+ const numeric=kind==='range'||kind==='number',range=kind==='range';
+ let lab=add(root,numeric?'div':'label','',numeric?'adjust':''),txt=add(lab,'span',desc),opts=typeof kind==='object',el=add(lab,opts?'select':'input');
+ if(opts)Object.entries(kind).forEach(([v,k])=>el.add(new Option(k,v)));
+ else el.type=kind;
+ if(!numeric){
+  if(kind==='text')el.maxLength=60;
+  el.value=obj[key];let started=false;
+  el.oninput=()=>{if(!started){mark();started=true}obj[key]=typeof obj[key]==='number'?Number(el.value):el.value;draw();saveSoon()};
+  el.onchange=()=>{started=false;if(opts)refresh()};return el
+ }
+ const num=range?add(lab,'input'):el,step=range?1:.1;
+ num.type='number';num.inputMode=range?'numeric':'decimal';num.dataset.param=key;
+ const sync=()=>{el.value=num.value=String(Math.round(obj[key]*10)/10)};
+ let started=false,wheelTimer;
+ function update(v,editing=false){
+  if(!Number.isFinite(v))return;
+  const next=clamp(Math.round(v/step)*step,min,max);
+  if(next!==obj[key]){
+   if(!started){mark();started=true}
+   obj[key]=Math.round(next*10)/10;
+   if(['x','y','w','h'].includes(key)){
+    bounds(obj);
+    for(let t of root.querySelectorAll('input[data-param]'))if(t!==num&&['x','y','w','h'].includes(t.dataset.param))t.value=Math.round(obj[t.dataset.param]*10)/10
+   }
+   draw();saveSoon()
+  }
+  if(!editing)sync();else if(range)el.value=obj[key]
+ }
+ for(let x of new Set([num,el])){
+  x.min=min;x.max=max;x.step=step;x.setAttribute('aria-label',desc+(x===num?' 数值':' 滑块'));
+  x.title='滚轮微调 · Shift 加速 · '+min+' – '+max;
+  x.addEventListener('wheel',e=>{
+   if(e.ctrlKey||e.metaKey||!e.deltaY)return;
+   e.preventDefault();e.stopPropagation();
+   update(obj[key]-Math.sign(e.deltaY)*step*(e.shiftKey?10:1));
+   clearTimeout(wheelTimer);wheelTimer=setTimeout(()=>started=false,320)
+  },{passive:false})
+ }
+ if(range){el.oninput=()=>update(el.valueAsNumber);el.onchange=()=>{started=false;sync()}}
+ num.oninput=()=>{if(num.value!=='')update(num.valueAsNumber,true)};
+ num.onblur=num.onchange=()=>{sync();started=false};
+ num.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();num.blur()}};
+ sync();return el
+}
+function file(accept,fn){let a=$('pick');a.accept=accept;a.value='';a.onchange=async()=>{if(!a.files[0])return;try{await fn(a.files[0])}catch(e){notice('读取失败 · '+e.message)}};a.click()}
+function picture(layer){
+ file('image/png,image/jpeg,image/webp',async f=>{
+ if(f.size>16000000||Object.keys(S.assets).length>=30)throw Error('单图上限 16 MB，最多 30 项素材');
+ let b=await createImageBitmap(f),c=canvas(),z=Math.min(1,2048/Math.max(b.width,b.height));c.width=Math.max(1,Math.round(b.width*z));c.height=Math.max(1,Math.round(b.height*z));c.getContext('2d').drawImage(b,0,0,c.width,c.height);b.close();
+ let src=c.toDataURL(f.type==='image/png'?'image/png':'image/jpeg',.89);
+ if(src.length+JSON.stringify(S.assets).length>12000000)throw Error('素材总量超过 12 MB，请先清理或使用 JPEG');
+ if(layer===true&&P().layers.length>=40)throw Error('图层已满');let id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);change(()=>{S.assets[id]=src;useImage(id,layer)})
+ })
+}
+function useImage(k,layer){if(typeof layer==='object'){layer.img=k;return}if(layer){newLayer('image');L().img=k}else{P().img=k;P().bg=5}}
+function newLayer(t){let a=P().layers;if(a.length>=40)throw Error('最多 40 个图层');let l=item(t,18,36,64,tab===1&&P().rot%180===0?13:27,'gpu',t==='text'?'LUMA':'');if(t==='ring'){l.w=32;l.h=45}a.push(l);sel=a.length-1}
+function remove(){if(L())change(()=>{P().layers.splice(sel,1);sel=-1})}
+function screenUI(a,b,tools){
+ let p=P(),[w,hgt]=size(tab,p);$('sub').textContent=w+' × '+hgt+'  ·  输出旋转 '+p.rot+'°';
+ p.fill??='#050609';p.master??=100;field(b,'全部控件不透明度 %',p,'master');hr(b);h(a,'布局模板');let g=grid(a);
+ ['监控','时序','空白'].forEach((s,i)=>btn(g,s,()=>change(()=>{p.layers=preset(w<hgt,i);sel=-1})));
+ btn(g,'复制到另屏',()=>{if(confirm('将此屏布局和背景覆盖到另一块屏？保留目标方向，可撤销。'))change(()=>{S.panels[1-tab]={...copy(p),rot:S.panels[1-tab].rot};notice('已按相对位置复制，可在另一屏微调')})});
+ hr(a);h(a,'添加控件');g=grid(a);
+ for(let [t,name] of Object.entries(types))btn(g,'＋ '+name,()=>p.layers.length>=40?notice('最多 40 个图层'):t==='image'?picture(true):change(()=>newLayer(t)));
+ hr(a);h(a,'图层 · '+p.layers.length);let list=add(a,'div');list.id='layers';
+ for(let i=p.layers.length-1;i>=0;i--){let l=p.layers[i];btn(list,(l.hidden?'○ ':'')+types[l.type]+'  '+(l.label||(['value','bar','ring'].includes(l.type)?metrics[l.key]:'')),()=>{sel=i;refresh()},'wide '+(sel===i?'on':''))}
+ btn(a,'背景与素材',()=>{sel=-1;refresh()},'wide '+(sel===-1?'on':''));
+ btn(tools,'旋转 90°',()=>change(()=>{p.rot=(p.rot+90)%360;sel=-1;notice('保留相对位置。可点击布局模板重新排版。')}));
+ btn(tools,'只导出底图',()=>png(true));
+ btn(tools,'同步两屏配色',()=>change(()=>{S.panels[1-tab].accent=p.accent;S.rgb.a=p.accent;notice('两屏和灯光主色已同步')}));
+ if(tab===0&&native){btn(tools,'试发一帧',()=>directStart(true)).disabled=cmOn||cmBusy;btn(tools,'原厂桥接',()=> $('cm').showModal()).disabled=cmOn;}
+ if(tab===1)btn(tools,'原厂软件',()=>openOEM('jonsbo'));
+ let l=L();
+ if(l){
+ h(b,'控件属性 · '+types[l.type]);let v=['ring','bar','value'].includes(l.type);
+ if(v)field(b,'传感器',l,'key',metrics);
+ if(v||l.type==='text')field(b,v?'自定标签':'文字',l,'label','text');
+ if(l.type==='image')btn(b,'替换图片',()=>picture(l));
+ if(l.type!=='image'){
+ if(l.type!=='box'){field(b,'字体',l,'font',fonts);field(b,'字号 %',l,'scale','range',30,140)}
+ if(l.tone==='auto')btn(b,'单独设色',()=>change(()=>l.tone=p.accent));
+ else{field(b,'颜色',l,'tone','color');btn(b,'跟随主题',()=>change(()=>l.tone='auto'))}}
+ field(b,'不透明度',l,'alpha');
+ hr(b);h(b,'位置与尺寸 · %');
+ for(let [k,d] of Object.entries({x:'水平',y:'垂直',w:'宽度',h:'高度'}))field(b,d,l,k,'number',k==='w'||k==='h'?2:0);
+ g=grid(b);
+ for(let [n,d] of [['上移一层',1],['下移一层',-1]])btn(g,n,()=>{let j=sel+d;if(p.layers[j])change(()=>{p.layers.splice(sel,1);p.layers.splice(j,0,l);sel=j})});
+ btn(g,'水平居中',()=>change(()=>l.x=(100-l.w)/2));btn(g,l.hidden?'显示':'隐藏',()=>change(()=>l.hidden=!l.hidden));
+ btn(g,'复制控件',()=>{if(p.layers.length<40)change(()=>{let x=copy(l);x.x+=3;x.y+=3;bounds(x);p.layers.push(x);sel=p.layers.length-1})});btn(g,'删除',remove,'bad')
+ }else{
+ h(b,'主题与背景');field(b,'强调色',p,'accent','color');let r=add(b,'div','','row');
+ for(let col of ['#69eed2','#ffbb72','#b499ff','#ff86ae','#80c5ff','#ffffff'])btn(r,'',()=>change(()=>p.accent=col),'sw').style.background=col;
+ hr(b);g=grid(b);pal.forEach(([a,z,c],i)=>btn(g,bgNames[i],()=>change(()=>p.bg=i),'tile '+(p.bg===i?'on':'')).style.background='linear-gradient(135deg,'+a+','+z+','+c+')');
+ btn(g,'＋ 本地图片',()=>picture(false));
+ if(p.bg===5){field(b,'压暗',p,'dim');field(b,'缩放 %',p,'zoom','range',10,300);field(b,'留白底色',p,'fill','color');field(b,'水平焦点',p,'panX');field(b,'垂直焦点',p,'panY')}
+ hr(b);h(b,'我的素材 · '+Object.keys(S.assets).length);note(b,'点击缩略图设为背景，＋ 添加为独立图层。');
+ for(let [k,v] of Object.entries(S.assets)){let r=add(b,'div','','row');r.style.marginTop='8px';let bt=btn(r,'',()=>change(()=>useImage(k,false)),'tile spacer');bt.style.backgroundImage='url('+v+')';btn(r,'＋',()=>{if(p.layers.length<40)change(()=>useImage(k,true))})}
+ btn(b,'清理未使用图片',()=>change(()=>{for(let k of Object.keys(S.assets))if(!S.panels.some(p=>p.img===k&&p.bg===5||p.layers.some(l=>l.img===k)))delete S.assets[k];cache.clear()}))
+ }
+ $('hint').textContent=tab?'实机输出需先退出 JONSBO-AIO':(cmOn?'已确认实时模式 · 持续发送画布':cmLast||'请先从托盘退出 MasterCTRL');
+ $('go').textContent=tab?(jsOn?'停止机箱屏':'连接机箱屏'):(native?(cmOn?'停止水冷屏':'USB 实时输出'):'导出图片')
+}
+
+function serviceMode(r){return r.sync===true&&[0,1,3,5].includes(r.fx)}
+function lighting(a,b,tools){
+ let r=S.rgb,whole=native&&serviceMode(r);
+ if(native){
+ h(a,'控制方式');
+ btn(a,'整机同步',()=>change(()=>{r.sync=true;if(!serviceMode(r))r.fx=0}),'wide '+(whole?'on':''));
+ btn(a,'Aura SDK',()=>change(()=>r.sync=false),'wide '+(!whole?'on':''));
+ hr(a)
+ }
+ h(a,'光效模式');effects.forEach((n,i)=>{if(!native||!whole||[0,1,3,5].includes(i))btn(a,n,()=>change(()=>{r.fx=i;r.cycle=false}),'wide '+(r.fx===i&&!(whole&&r.cycle&&i===3)?'on':''))});
+ if(whole)btn(a,'色彩循环',()=>change(()=>{r.cycle=true;r.fx=3}),'wide '+(r.fx===3&&r.cycle?'on':''));
+ hr(a);note(a,whole?'使用华硕灯光服务。修改后稍等数秒，服务会在本机播放灯效。释放时恢复接管前的灯光。':'仅控制 SDK 返回的设备。本机测试只识别到显卡。');
+ h(b,'光效设置');if(!whole||![3,5].includes(r.fx))field(b,'主色',r,'a','color');if([2,4].includes(r.fx))field(b,'副色',r,'b','color');
+ if(!whole||r.fx!==5)field(b,'亮度',r,'level');if([1,2,3].includes(r.fx))field(b,'速度',r,'speed','range',1,100);
+ if(whole&&[1,3].includes(r.fx))note(b,'速度 30 对应本机采样参数。预览为示意，实际节奏以硬件为准。');
+ if(r.fx===4)note(b,'38–82 °C 之间按温度混色，缺少 GPU 温度时保持主色。');
+ hr(b);h(b,'同步范围');
+ let readout=add(b,'div','正在读取设备…');readout.id='auraReadout';
+ if(native){
+ btn(b,'打开奥创中心',async()=>{try{notice(await api('openasus'))}catch(e){notice(e.message)}},'wide');
+ btn(b,whole?'重新应用整机灯效':'重新检测并接管',async()=>{try{if(!rgbOn)await selectDevice(2,true);else syncRuntime(JSON.parse(await api('rescan')))}catch(e){notice(e.message)}},'wide');
+ }
+ note(b,'同一 ARGB 集线器上的风扇可能共用一个分区。已提交通道表示驱动接受设置，实际亮灯请看机箱。');hr(b);
+ btn(b,'把主色用于两块屏幕',()=>change(()=>S.panels.forEach(p=>p.accent=r.a)));
+ $('sub').textContent='全局同步  /  '+(whole&&r.cycle&&r.fx===3?'色彩循环':effects[r.fx]);$('hint').textContent='开启后实时应用 · 停止时释放 Aura 控制';$('go').textContent=rgbOn?'释放灯光':whole?'应用整机灯效':'接管 Aura'
+}
+function refresh(){
+ for(let i=0;i<3;i++)$('tab'+i).classList.toggle('on',i===tab);
+ $('title').textContent=names[tab];$('export').hidden=tab===2;
+ let areas=['left','right','tools'].map($),y=areas.map(e=>e.scrollTop);areas.forEach(e=>e.replaceChildren());
+ if(tab===2)lighting(...areas);else screenUI(...areas);if(native&&typeof paintRuntime==='function')paintRuntime();areas.forEach((e,i)=>e.scrollTop=y[i]);draw()
+}
+for(let i=0;i<3;i++)$('tab'+i).onclick=()=>{sel=-1;tab=i;drag=null;refresh();$('right').scrollTop=$('left').scrollTop=0};
+function pos(e){let r=view.getBoundingClientRect();return [(e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100]}
+view.onpointerdown=e=>{
+ if(tab===2||e.button!==0)return;let [x,y]=pos(e);
+ let p=P();sel=p.layers.findLastIndex(l=>!l.hidden&&x>=l.x&&x<=l.x+l.w&&y>=l.y&&y<=l.y+l.h);
+ let l=L();if(l){let r=view.getBoundingClientRect();drag={x,y,l:copy(l),resize:(l.x+l.w-x)*r.width<1500&&(l.y+l.h-y)*r.height<1500};view.setPointerCapture(e.pointerId)}
+ refresh()
+};
+view.onpointermove=e=>{if(!drag||!L())return;if(!drag.changed){mark();drag.changed=true}
+ let [x,y]=pos(e),dx=x-drag.x,dy=y-drag.y,l=L(),d=drag.l;
+ if(drag.resize){l.w=clamp(d.w+dx,2,100-d.x);l.h=clamp(d.h+dy,2,100-d.y)}
+ else{l.x=d.x+dx;l.y=d.y+dy;if(!e.altKey){if(Math.abs(l.x+l.w/2-50)<1)l.x=50-l.w/2;if(Math.abs(l.y+l.h/2-50)<1)l.y=50-l.h/2}bounds(l)}
+ draw()
+};
+view.onpointerup=view.onpointercancel=view.onlostpointercapture=()=>{if(drag){if(drag.changed)saveSoon();drag=null;refresh()}};
+$('undo').onclick=()=>step(last,future);$('redo').onclick=()=>step(future,last);
+document.onkeydown=e=>{if(['INPUT','SELECT'].includes(e.target.tagName)||document.querySelector('dialog[open]'))return;
+ if(e.ctrlKey&&e.key.toLowerCase()==='z'){e.preventDefault();(e.shiftKey?$('redo'):$('undo')).click()}
+ if(e.key==='Escape'){sel=-1;refresh()}if(e.key==='Delete')remove();
+ if(L()&&e.key.startsWith('Arrow')){e.preventDefault();change(()=>{let l=L(),n=e.shiftKey?1:.2;l.x+=n*((e.key==='ArrowRight')-(e.key==='ArrowLeft'));l.y+=n*((e.key==='ArrowDown')-(e.key==='ArrowUp'));bounds(l)})}
+};
+$('help').onclick=()=>$('info').showModal();
+function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+function png(bg){let i=tab;output(i,bg).toBlob(b=>download(b,(i?'JONSBO':'CoreLCD')+(bg?'-base':'')+'.png'))}
+$('export').onclick=()=>png(false);$('save').onclick=()=>download(new Blob([JSON.stringify(S)],{type:'application/json'}),'Luma-Desk.json');
+$('load').onclick=()=>file('.json',async f=>{if(f.size>14000000)throw Error('方案过大');let s=JSON.parse(await f.text());if(!valid(s))throw Error('格式或版本不匹配');if(confirm('替换两屏和灯光设置？正在输出的设备将同步更新。'))change(()=>{S=s;sel=-1;cache.clear()})});
+
+const native=location.hostname==='127.0.0.1'&&/^\/[0-9a-f]{32}\/$/.test(location.pathname);
+async function api(path,payload=''){
+ if(!native||!alive)throw Error('请用 Windows 启动器连接本机');
+ if(path==='engine'||path.startsWith('render'))path='worker/'+location.hash.slice(10)+'/'+path;
+ let r=await fetch('./'+path,{method:'POST',headers:{'X-Luma':'1'},body:payload,signal:AbortSignal.timeout(24000)});let s=await r.text();if(!r.ok)throw Error(s||'连接异常');return s
+}
+function saveSoon(){clearTimeout(saveTime);$('saved').textContent='待保存';let revision=++stamp;saveTime=setTimeout(()=>persist(revision),170)}
+function persist(n=stamp){
+ let s=JSON.stringify(S);
+ pending=pending.then(async()=>{if(!valid(JSON.parse(s)))throw Error('方案超出限制');
+ if(native)await api('save',s);else localStorage.setItem('luma.v1',s);
+ if(n===stamp)$('saved').textContent='已保存'}).catch(e=>{$('saved').textContent='保存失败';notice(e.message+' · 请备份方案')});
+ return pending
+}
+async function openOEM(path){try{if(path==='jonsbo'&&jsOn)await stopOne(1);await api(path)}catch(e){notice(e.message)}}
+for(const action of ['cmprobe','cmphoto','cmlive','cmrestore']){
+ $(action).onclick=async()=>{
+  if(action!=='cmprobe'&&!confirm(action==='cmrestore'?'恢复首次应用前的冷头布局？':'将所选方案应用到冷头？首次应用会备份原布局。'))return;
+  let buttons=$('cm').querySelectorAll('button'),status=$('cmresult');
+  buttons.forEach(b=>b.disabled=true);status.textContent='正在与酷冷服务通信…';
+  try{
+   let body='';
+   if(action==='cmphoto'||action==='cmlive'){
+    let picture=await new Promise(ok=>output(0,action==='cmlive').toBlob(ok));
+    body=new Blob([S.panels[0].accent,picture])
+   }
+   status.textContent=await api(action,body);status.className='good'
+  }catch(e){status.textContent=e.message;status.className='bad'}
+  finally{buttons.forEach(b=>b.disabled=false)}
+ }
+}
+function report(){
+ $('cmState').textContent=cmOn?'水冷屏 · 已发送 '+cmCount+' 帧':'水冷屏 · 未输出';
+ $('cmState').className=cmOn?'good':'';
+ $('jsState').textContent=jsOn?'机箱屏 · 输出中':'机箱屏 · 未输出';$('rgbState').textContent=rgbOn?'Aura · 已接管':'Aura · 未接管';
+ $('jsState').className=jsOn?'good':'';$('rgbState').className=rgbOn?'good':''
+}
+let port,writer,reader;
+async function closePort(){
+ if(reader){try{await reader.cancel()}catch{}reader.releaseLock();reader=null}
+ if(writer){writer.releaseLock();writer=null}
+ if(port){await port.close();port=null}
+}
+async function serialStart(){
+ if(!navigator.serial)throw Error('请使用 Edge 或 Chrome');
+ port=await navigator.serial.requestPort({filters:[{usbVendorId:0x33c3,usbProductId:0xf101}]});
+ try{
+ await port.open({baudRate:9600,bufferSize:65536});await port.setSignals({dataTerminalReady:true,requestToSend:true});
+ writer=port.writable.getWriter();reader=port.readable.getReader();
+ await writer.write(Uint8Array.of(240,165,90,15));let s='',end=Date.now()+2600;
+ while(s.length<20&&Date.now()<end){
+ let {value,done}=await Promise.race([reader.read(),new Promise((_,reject)=>setTimeout(()=>reject(Error('握手超时')),Math.max(1,end-Date.now())))]);
+ if(done)break;s+=new TextDecoder().decode(value)}
+ if(!/^VMAXB160?462\*1920S\d+/.test(s))throw Error('屏幕型号或分辨率不符');
+ reader.releaseLock();reader=null
+ }catch(e){await closePort().catch(()=>{});throw e}
+}
+async function stopOne(i){
+ if(native){await selectDevice(i,false);return}if(i===0){generation++;cmOn=false;cmLast='';}else if(i===1)jsOn=false;else rgbOn=false;report();if(i===tab)refresh();
+ if(!native&&i===1)return closePort();
+ if(native)await api(i===0?'hidstop':i===1?'lcdstop':'rgbstop')
+}
+async function stopAll(){if(native){await setOptions(0);return;}let a=await Promise.allSettled([stopOne(0),stopOne(1),stopOne(2)]);if(a.some(x=>x.status==='rejected'))notice('未确认设备释放，检查后台状态')}
+$('stop').onclick=stopAll;
+$('quit').onclick=async()=>{clearTimeout(saveTime);await persist();if($('saved').textContent==='保存失败')return;if(!native)await stopAll();if(native)await api('quit').catch(()=>{});$('host').textContent='已退出，可关闭窗口';alive=false;document.querySelectorAll('button').forEach(b=>b.disabled=true)};
+$('go').onclick=async()=>{
+ let i=tab;$('go').disabled=true;
+ try{
+ if(native){let enabled=[cmOn,jsOn,rgbOn][i];if(!enabled&&!confirm(['请先从托盘退出 MasterCTRL。确认切换冷头到实时显示并持续发送画面？','请先退出 JONSBO-AIO。确认连接机箱屏？',serviceMode(S.rgb)?'确认通过华硕服务应用整机灯效？接管前会自动备份原方案。':'确定接管 SDK 返回的灯区？本机测试只返回显卡。'][i]))return;await selectDevice(i,!enabled);return}
+ if(i===0){if(!native){png(false);notice('请在 MasterCTRL 中导入 PNG');return}
+ if(cmOn)return await stopOne(0);return await directStart(false)}
+ if(i===1&&jsOn||i===2&&rgbOn)return await stopOne(i);
+ if(i===2){if(!confirm('允许控制所有 Aura 同步设备？释放后可能恢复默认光效。'))return;let msg=await api('rgbstart');rgbOn=true;notice(msg)}
+ else{if(!native)await serialStart();else notice(await api('lcdstart'));jsOn=true}
+ report();refresh()
+ }catch(e){notice(e.message)}finally{$('go').disabled=false}
+};
+let alive=true,sending=false,lightingBusy=false,stale=0;
+async function jpegCore(){
+ const c=output(0);
+ for(const q of [.89,.84,.75,.65,.5,.35,.2,.12]){
+  const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',q));
+  if(b&&b.size<=126000)return b
+ }
+ throw Error('图片细节过多，请尝试更简单的背景')
+}
+let generation=0;
+async function directStart(once){
+ if(!native||cmBusy||cmOn)return;
+ if(!confirm((once?'向冷头试发一帧？':'持续向冷头发送当前画布？')+'\n请先从托盘退出 MasterCTRL。将查询并按需开启冷头实时模式，验证后发送画面。请看实屏确认。'))return;
+ const ticket=++generation;cmBusy=true;cmLast='正在确认冷头实时模式…';refresh();
+ try{
+  const blob=await jpegCore();if(ticket!==generation)return;
+  const result=await api(once?'hidonce':'hidstart',blob);
+  if(ticket!==generation){await api('hidstop');return}
+  cmCount=1;cmOn=!once;cmLast=result;notice(result)
+ }catch(e){cmOn=false;cmLast=e.message;notice(e.message)}
+ finally{cmBusy=false;report();refresh()}
+}
+async function streamCore(){
+ if(!cmOn||cmBusy||!alive)return;
+ cmBusy=true;const ticket=generation;
+ try{
+  const b=await jpegCore();if(!cmOn||ticket!==generation)return;
+  const msg=await api('hidframe',b);
+  if(cmOn&&ticket===generation&&msg!=='等待下一帧'){cmCount++;report()}
+ }catch(e){if(ticket===generation){await stopOne(0).catch(()=>{});cmLast=e.message;refresh();notice('水冷屏 · '+e.message)}}
+ finally{cmBusy=false}
+}
+async function stream(){
+ if(!jsOn||sending)return;sending=true;
+ try{
+ let c=output(1),b;
+ for(let q of [.87,.72,.56,.38,.25]){b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',q));if(b.size<=262144)break}
+ if(b.size>262144)throw Error('图片纹理过密，请简化背景');
+ if(jsOn){if(native)await api('frame',b);else await writer.write(new Uint8Array(await b.arrayBuffer()))}
+ }catch(e){if(jsOn){await stopOne(1).catch(()=>{});notice('机箱屏 · '+e.message)}}finally{sending=false}
+}
+async function shine(){
+ if(!rgbOn||lightingBusy)return;lightingBusy=true;
+ try{let t=now(),r=S.rgb,buf=new Uint8Array(192);for(let j=0;j<64;j++)buf.set(color(r,t,j/64,data.gt),3*j);await api('lights',buf)}
+ catch(e){if(rgbOn){await stopOne(2).catch(()=>{});notice('灯光 · '+e.message)}}finally{lightingBusy=false}
+}
+async function poll(){
+ if(!native||!alive)return;
+ try{syncRuntime(JSON.parse(await api('runtime')));data=JSON.parse(await api('status'));$('host').textContent='本机服务在线';stale=0;
+ $('stats').textContent=['cpu','ct','gpu','gt','ram'].map(k=>metrics[k]+' '+(data[k]==null?'—':Math.round(data[k])+unit(k))).join('   ·   ')}
+ catch{if(++stale>=2){data={};$('host').textContent='本机服务离线';$('stats').textContent='';$('host').textContent='本机服务离线，请从托盘重新打开'}}
+ if(alive)setTimeout(poll,1100)
+}
+async function init(){
+ $('host').textContent=native?'正在读取本机':'独立编辑 · 无系统传感器';$('quit').hidden=!native;
+ try{let s=native?await api('load'):localStorage.getItem('luma.v1');if(s){let o=JSON.parse(s);if(!valid(o))throw Error('旧方案异常');if(native&&o.rgb.sync===undefined&&[0,1,3,5].includes(o.rgb.fx)&&!live?.want)o.rgb.sync=true;S=o}
+ $('saved').textContent=s?'已载入':'初始方案'}catch(e){notice(e.message+' · 暂用默认布局');$('saved').textContent='未载入'}
+ refresh();report();poll();new ResizeObserver(draw).observe($('desk'));
+ setInterval(()=>{if(alive&&tab!==2)draw()},1000);
+ setInterval(()=>{if(alive&&tab===2)draw()},120);if(!native)setInterval(stream,450)
+}
+window.addEventListener('beforeunload',e=>{if($('saved').textContent==='待保存'){e.preventDefault();e.returnValue=true}});
+let live=null;
+function paintRuntime(){
+ if(!live)return;
+ const r=live,ar=r.aura;
+ $('prefs').classList.toggle('on',r.keep);
+ $('prefs').textContent=r.startup?'后台 · 自启':r.keep?'后台 · 常驻':'后台与启动';
+ const names=['水冷屏','机箱屏','Aura'];
+ for(let i=0;i<3;i++){
+  let selected=r.want&(1<<i),online=r.active&(1<<i);
+  let e=$(['cmState','jsState','rgbState'][i]);
+  e.textContent=names[i]+' · '+(online?(i===2?(ar.missing.length||ar.rows.some(x=>!x.ok)?'部分接管':'已提交'):r.ticks[i]+' 帧'):selected?'等待连接':'未输出');
+  e.className=!selected?'':(!online||i===2&&(ar.missing.length||ar.rows.some(x=>!x.ok)))?'warm':'good'
+ }
+ $('deviceNotes').textContent=names.map((n,i)=>n+' · '+r.state[i]).join('\n');
+ let msgs=[];
+ if(serviceMode(S.rgb)){
+  if(ar.sync)msgs.push('华硕服务 · '+ar.devices+' 个设备条目\n已回读 '+ar.groups+' 个灯区的配置');
+  else if(rgbOn)msgs.push(r.state[2]);else msgs.push('主板、内存、显卡和灯带\n首次使用建议在奥创中心选静态。');
+  if(!rgbOn&&r.releaseNote)msgs.push(r.releaseNote);
+ }else{
+ if(ar.disabled===true)msgs.push('华硕原配置 · 同步组关闭');
+ if(ar.disabled===false)msgs.push('华硕原配置 · 同步组开启');
+ if(ar.rows.length)msgs.push(...ar.rows.map(c=>(c.ok?'✓ ':'! ')+c.category+' · '+c.name+' × '+c.count+'  '+c.source+(c.error?'\\n'+c.error:'')));
+ if(ar.missing.length)msgs.push((rgbOn?'未返回 · ':'原配置包含 · ')+ar.missing.join('、'));
+ if(ar.error)msgs.push(ar.error);
+ if(ar.disabled===true)msgs.push('请先在奥创中心打开 Aura Sync 同步灯光。');else if(rgbOn&&ar.rows.length&&ar.missing.length)msgs.push('只对已识别的灯区输出。请检查奥创中心中各设备能否单独亮灯。');
+ }
+ if($('auraReadout'))$('auraReadout').textContent=msgs.join('\n')||'启用后显示设备及灯珠数量';
+ if(r.problem)$('hint').textContent=r.problem;
+ else if((r.want&(1<<tab))&&!r.worker)$('hint').textContent='后台渲染器启动中';
+ else if(r.want&(1<<tab))$('hint').textContent=r.state[tab];
+ else if(tab===0&&cmLast)$('hint').textContent=cmLast;
+}
+function syncRuntime(r){
+ let previous=live;live=r;
+ cmOn=!!(r.want&1);jsOn=!!(r.want&2);rgbOn=!!(r.want&4);cmCount=r.ticks[0];
+ if(!previous||previous.want!==r.want)refresh();paintRuntime()
+}
+async function saveDesign(){
+ clearTimeout(saveTime);await persist();if($('saved').textContent==='保存失败')throw Error('方案未保存，请先备份方案')
+}
+async function selectDevice(i,on){
+ if(on)await saveDesign();
+ cmLast='';syncRuntime(JSON.parse(await api('outputs',new Uint8Array([i,+on]))))
+}
+async function setOptions(mask,keep=live.keep,startup=live.startup){
+ if(mask)await saveDesign();
+ syncRuntime(JSON.parse(await api('options',JSON.stringify({keep,startup,restore:mask}))))
+}
+$('prefs').hidden=!native;
+$('prefs').onclick=async()=>{
+ try{syncRuntime(JSON.parse(await api('runtime')));
+ $('keep').checked=live.keep;$('autostart').checked=live.startup;
+ for(let i=0;i<3;i++)$('pick'+i).checked=!!(live.want&(1<<i));
+ $('limits').textContent='';$('launch').showModal()
+ }catch(e){notice(e.message)}
+};
+$('autostart').onchange=()=>{if($('autostart').checked)$('keep').checked=true};
+$('keep').onchange=()=>{if(!$('keep').checked)$('autostart').checked=false};
+$('cancelPrefs').onclick=()=>$('launch').close();
+$('applyPrefs').onclick=async()=>{
+ $('applyPrefs').disabled=true;
+ try{
+  let mask=[0,1,2].reduce((m,i)=>m|($('pick'+i).checked?1<<i:0),0);
+  await setOptions(mask,$('keep').checked,$('autostart').checked);
+  $('launch').close();notice(live.startup?'已保存 · 下次登录将静默恢复选中的输出':'已保存运行设置')
+ }catch(e){$('limits').textContent=e.message}
+ finally{$('applyPrefs').disabled=false}
+};
+async function runRenderer(){
+ const loops=[];let sceneKey="",settleUntil=0,version=-1,mask=0,lost=0,polling=false,painting=[false,false,false];
+ function warn(e){api('rendererfail',String(e.message||e)).catch(()=>{})}
+ async function read(){
+  if(polling)return;polling=true;
+  try{
+   let packet=JSON.parse(await api('engine'));lost=0;
+   if(packet.revision!==version){
+     const text=await api('load'),next=text?JSON.parse(text):defaults();
+     if(!valid(next))throw Error('已保存的方案无效，请重新保存');
+     const files=new Set(next.panels.flatMap(p=>[p.img,...p.layers.map(l=>l.img)]).map(k=>next.assets[k]).filter(Boolean));
+     for(const k of cache.keys())if(!files.has(k))cache.delete(k);
+     await Promise.all(Array.from(files,async src=>{if(cache.has(src))return;let img=new Image();img.src=src;await img.decode();cache.set(src,img)}));
+     S=next;version=packet.revision
+   }
+   data=JSON.parse(packet.stats);mask=packet.mask
+  }catch(e){mask=0;warn(e);if(++lost>=12){for(const interval of loops)clearInterval(interval);window.close()}}
+  finally{polling=false}
+ }
+ async function paint(i){
+  if(!(mask&(1<<i))||painting[i])return;
+  painting[i]=true;
+  try{
+   let b;
+   if(i===0)b=await jpegCore();
+   else if(i===1){
+     const c=output(1);
+     for(let q of [.87,.72,.56,.38,.25,.15]){b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',q));if(b&&b.size<=262144)break}
+     if(!b||b.size>262144)throw Error('机箱屏图像过大')
+   }else{
+     if(serviceMode(S.rgb)){
+      let r=S.rgb,c=color({...r,fx:r.fx===5?5:0},0,0,0);b=new Uint8Array([r.fx===3&&r.cycle?6:r.fx,...c,Math.round(r.speed),Math.round(r.level)]);
+      let key=String(b);if(sceneKey!==key){sceneKey=key;settleUntil=Date.now()+430}if(Date.now()<settleUntil)return;
+     }else{let t=now();b=new Uint8Array(192);for(let j=0;j<64;j++)b.set(color(S.rgb,t,j/64,data.gt),3*j)}
+   }
+   await api('render'+i,b)
+  }catch(e){warn(e)}
+  finally{painting[i]=false}
+ }
+ await read();loops.push(setInterval(read,320));
+ for(let i=0;i<3;i++){paint(i);loops.push(setInterval(()=>paint(i),[550,500,130][i]))}
+}
+if(native&&/^#renderer-[0-9a-f]{32}$/.test(location.hash))runRenderer();else {if(native)addEventListener('pagehide',()=>{if(alive)fetch('./editorclosed',{method:'POST',headers:{'X-Luma':'1'},keepalive:true}).catch(()=>{})});init();}
+</script></html>
+
